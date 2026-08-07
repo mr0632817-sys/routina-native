@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Routina — Daily Routine Planner</title>
+<meta name="description" content="A simple daily routine planner with calendar reminders, built for students." />
+<meta name="theme-color" content="#0d1117" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Routina" />
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg:#0d1117;
+    --panel:#151b23;
+    --panel-2:#1a212b;
+    --line:#2a323d;
+    --gold:#d4af6a;
+    --teal:#4fa8a0;
+    --navy:#3b5bab;
+    --text:#eef1f5;
+    --muted:#8b96a5;
+    --danger:#c96a6a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, rgba(59,91,171,0.12), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(79,168,160,0.10), transparent 55%),
+      var(--bg);
+    font-family:'Manrope',sans-serif;
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:60px;
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:var(--teal);}
+
+  header.top{max-width:680px;margin:0 auto;padding:44px 20px 8px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;margin-bottom:10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  h1{font-family:'Fraunces',serif;font-weight:700;font-size:38px;margin:0 0 6px;line-height:1.05;}
+  .sub{color:var(--muted);font-size:14.5px;margin-bottom:8px;}
+
+  main{max-width:680px;margin:0 auto;padding:0 20px;}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 20px;}
+  .btn{
+    border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;
+    cursor:pointer;border:1px solid var(--line);background:transparent;
+    color:var(--text);display:inline-flex;align-items:center;gap:6px;
+    transition:border-color .15s ease, background .15s ease;
+    font-family:inherit;
+  }
+  .btn:hover{border-color:var(--teal);}
+  .btn.primary{background:var(--gold);color:#0d1117;border:none;}
+  .btn.primary:hover{filter:brightness(1.05);}
+  .btn.ghost{color:var(--muted);}
+  .btn.danger{color:var(--danger);border-color:var(--danger);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  input[type="file"]{display:none;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;}
+
+  .status-row{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:18px;flex-wrap:wrap;
+  }
+  .status-row .info{display:flex;align-items:center;gap:12px;}
+  .status-row .label{font-size:14px;font-weight:700;}
+  .status-row .desc{font-size:12px;color:var(--muted);}
+
+  .how-to{margin-bottom:18px;border-color:var(--teal);}
+  .how-title{font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--teal);margin-bottom:12px;}
+  .how-steps{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:var(--text);}
+  .how-steps li{margin-bottom:4px;}
+  .how-steps code{
+    background:var(--bg);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font-size:12.5px;color:var(--gold);
+  }
+  .how-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.7;}
+
+  .banner{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:18px;border:1px solid var(--line);}
+  .banner.ok{color:var(--teal);border-color:var(--teal);}
+  .banner.warn{color:var(--gold);border-color:var(--gold);}
+  .banner.info{color:var(--muted);}
+
+  .rail{position:relative;padding-left:32px;}
+  .rail::before{
+    content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(to bottom, var(--navy), var(--teal), var(--gold));
+    opacity:.55;
+  }
+  .item{position:relative;padding-bottom:14px;}
+  .item:last-child{padding-bottom:0;}
+  .dot{
+    position:absolute;left:-32px;top:22px;width:12px;height:12px;
+    border-radius:50%;background:var(--bg);border:2px solid var(--teal);
+  }
+  .item.overnight .dot{border-color:var(--navy);}
+  .item-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;}
+  .item-row{display:flex;gap:14px;align-items:flex-start;}
+  .item-time{
+    font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+    color:var(--gold);min-width:84px;white-space:nowrap;padding-top:1px;
+  }
+  .item-main{flex:1;min-width:0;}
+  .item-label{font-size:14.5px;line-height:1.5;word-wrap:break-word;}
+  .item-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .chip{
+    font-size:11px;font-weight:600;letter-spacing:.02em;
+    padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted);white-space:nowrap;
+  }
+  .chip.days{color:var(--teal);border-color:rgba(79,168,160,.4);}
+  .chip.night{color:#8ba2d8;border-color:rgba(59,91,171,.5);}
+  .item-actions{display:flex;gap:4px;}
+  .icon-btn{
+    background:transparent;border:none;cursor:pointer;color:var(--muted);
+    padding:6px;border-radius:8px;display:flex;font-size:14px;line-height:1;
+  }
+  .icon-btn:hover{color:var(--text);background:var(--panel-2);}
+
+  .form-grid{display:flex;flex-direction:column;gap:12px;}
+  .form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .form-row label{font-size:12px;color:var(--muted);font-weight:600;}
+  .fld{
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;color:var(--text);font-size:14px;font-family:inherit;
+  }
+  .fld:focus{outline:none;border-color:var(--teal);}
+  .fld.wide{flex:1;min-width:150px;width:100%;}
+  select.fld{cursor:pointer;}
+
+  .daypick{display:flex;gap:5px;flex-wrap:wrap;}
+  .daybtn{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:12px;font-weight:700;
+    cursor:pointer;font-family:inherit;padding:0;
+  }
+  .daybtn.on{background:var(--teal);border-color:var(--teal);color:#0d1117;}
+  .daypick-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .mini{
+    font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;font-weight:600;
+  }
+  .mini:hover{border-color:var(--teal);color:var(--teal);}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end;}
+
+  .add-item-shell{position:relative;margin-top:14px;}
+  .add-dot{
+    position:absolute;left:-32px;top:16px;width:12px;height:12px;
+    border-radius:50%;background:var(--bg);border:2px dashed var(--muted);
+  }
+  .add-btn{
+    width:100%;background:transparent;border:1px dashed var(--line);
+    border-radius:14px;padding:14px 18px;cursor:pointer;color:var(--muted);
+    font-size:14px;display:flex;align-items:center;gap:8px;justify-content:center;
+    font-family:inherit;
+  }
+  .add-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+  .empty-state{text-align:center;padding:44px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;}
+  .empty-state h3{color:var(--text);font-family:'Fraunces',serif;font-weight:600;margin:0 0 8px;}
+  .empty-state p{margin:0 0 18px;font-size:14px;}
+
+  .modal-back{
+    position:fixed;inset:0;background:rgba(5,8,12,.78);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    max-width:520px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;
+  }
+  .modal h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:0 0 6px;}
+  .modal .modal-sub{color:var(--muted);font-size:13.5px;margin-bottom:20px;}
+  .tpl{
+    border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    margin-bottom:10px;cursor:pointer;background:var(--bg);
+    transition:border-color .15s ease;
+  }
+  .tpl:hover{border-color:var(--teal);}
+  .tpl-name{font-weight:700;font-size:15px;margin-bottom:3px;}
+  .tpl-desc{font-size:12.5px;color:var(--muted);line-height:1.5;}
+
+  footer.brand{max-width:680px;margin:56px auto 0;padding:26px 20px 0;border-top:1px solid var(--line);}
+  .brand-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;}
+  .brand-name{font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:var(--text);}
+  .brand-tag{font-size:12px;color:var(--muted);margin-top:2px;}
+  .brand-contact{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.8;}
+  .brand-contact a{color:var(--muted);text-decoration:none;}
+  .brand-contact a:hover{color:var(--teal);}
+  .brand-bottom{font-size:11px;color:var(--muted);opacity:.7;text-align:center;margin-top:22px;}
+
+  @media print{
+    @page{ margin: 16mm; }
+    body{background:#fff !important;color:#111 !important;padding:0 !important;}
+    .toolbar, .status-row, .how-to, #banner, .modal-back,
+    .item-actions, .add-item-shell, .add-btn{display:none !important;}
+    header.top{padding:0 0 8px !important;}
+    main{padding:0 !important;max-width:100% !important;}
+    h1{color:#111 !important;font-size:30px !important;}
+    .eyebrow{color:#8a6d2f !important;}
+    .sub{color:#555 !important;}
+    .rail::before{background:#bbb !important;opacity:1 !important;}
+    .dot{background:#fff !important;border-color:#666 !important;}
+    .item{padding-bottom:8px !important;break-inside:avoid;}
+    .item-card{background:#fff !important;border:1px solid #ddd !important;padding:10px 14px !important;}
+    .item-time{color:#8a6d2f !important;}
+    .item-label{color:#111 !important;}
+    .chip{color:#555 !important;border-color:#ccc !important;}
+    footer.brand{margin-top:24px !important;border-top:1px solid #ddd !important;break-inside:avoid;}
+    .brand-name{color:#111 !important;}
+    .brand-tag, .brand-contact, .brand-bottom{color:#555 !important;}
+    .brand-contact a{color:#555 !important;}
+    .brand-contact strong{color:#111 !important;}
+  }
+
+  @media (max-width: 480px){
+    h1{font-size:30px;}
+    .brand-row{flex-direction:column;}
+    .brand-contact{text-align:left;}
+    .item-time{min-width:70px;font-size:13.5px;}
+    .modal{padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">✦ For Students, By Students</div>
+  <h1>Routina</h1>
+  <div class="sub">Build your daily routine, then send it to your calendar so you're reminded every day.</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <button class="btn primary" id="btnInstall" style="display:none;">📲 Install App</button>
+    <button class="btn" id="btnTemplates">✨ Templates</button>
+    <button class="btn" id="btnPDF">📄 Download PDF</button>
+    <button class="btn" id="btnImage">🖼 Save as Image</button>
+    <button class="btn" id="btnPrint">🖨 Print</button>
+    <button class="btn" id="btnExport">⬇ Export Backup</button>
+    <button class="btn" id="btnImportTrigger">⬆ Import Backup</button>
+    <input type="file" id="fileImport" accept="application/json,.json" />
+    <button class="btn danger" id="btnClear">Clear All</button>
+  </div>
+
+  <div id="banner"></div>
+
+  <div class="card status-row">
+    <div class="info">
+      <span style="font-size:20px;">⏰</span>
+      <div>
+        <div class="label">Get reminded every day</div>
+        <div class="desc">Add your routine to Google Calendar (or any calendar app) — alerts fire at the exact time, even with this page closed</div>
+      </div>
+    </div>
+    <button class="btn primary" id="btnAlarmsMain">Set Up Alerts</button>
+  </div>
+
+  <div class="card how-to" id="howTo" style="display:none;">
+    <div class="how-title">How to finish the setup</div>
+    <ol class="how-steps">
+      <li>The file <code>routina-alarms.ics</code> has been downloaded.</li>
+      <li>Open it — your phone will offer to add it to a <strong>Calendar</strong> app.</li>
+      <li>Import it into your <strong>default calendar</strong>. Google Calendar can drop the reminders if you import into a secondary calendar instead.</li>
+      <li>Confirm. Each item becomes a repeating event that alerts you at its exact time, on the days you chose.</li>
+    </ol>
+    <div class="how-note">
+      <strong>Recommended: Google Calendar.</strong> It runs on Android, iPhone and the web, so your routine syncs everywhere and reminders keep working even when this page is closed. Apple, Samsung and Outlook calendars are supported too.
+      <br/><br/>
+      Each item alerts <strong>once</strong> at its start time. Changed your routine? Tap <strong>Set Up Alerts</strong> again and re-import to update.
+    </div>
+    <button class="btn ghost" id="closeHowTo" style="margin-top:14px;">Got it</button>
+  </div>
+
+  <div id="listWrap"></div>
+
+  <footer class="brand">
+    <div class="brand-row">
+      <div>
+        <div class="brand-name">Routina</div>
+        <div class="brand-tag">Daily Routine Planner for Students</div>
+      </div>
+      <div class="brand-contact">
+        Built by <strong style="color:var(--text)">ABM IT</strong><br/>
+        <a href="mailto:iftiazabm@gmail.com">iftiazabm@gmail.com</a><br/>
+        <a href="tel:+8801312567083">+880 1312-567083</a>
+      </div>
+    </div>
+    <div class="brand-bottom">© <span id="year"></span> ABM IT. All rights reserved. Free to use — built for the student community.</div>
+  </footer>
+</main>
+
+<div id="modalHost"></div>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = "routina_items_v2";
+const LEGACY_KEY  = "routina_items_v1";
+
+// A routine day doesn't start at midnight. Anything before this hour is
+// treated as belonging to the previous night, so "12:30 AM Sleep" sorts to
+// the END of the day rather than the top of the list.
+const DAY_START_HOUR = 4;
+
+const DAY_NAMES  = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAY_INIT   = ["S","M","T","W","T","F","S"];
+const ICS_DAYS   = ["SU","MO","TU","WE","TH","FR","SA"];
+const ALL_DAYS   = [0,1,2,3,4,5,6];
+const DEFAULT_DURATION = 10;
+
+const DURATION_OPTIONS = [5,10,15,20,30,45,60,90,120,180,240,360,480];
+
+let items = [];
+let editingId = null;
+let addingNew = false;
+let deferredInstallPrompt = null;
+let draftDays = ALL_DAYS.slice();
+
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+
+/* ============================================================
+   STORAGE  (with migration from the older v1 format)
+   ============================================================ */
+function normalise(raw){
+  if(!raw || typeof raw !== "object") return null;
+  if(typeof raw.time !== "string" || !/^\d{1,2}:\d{2}$/.test(raw.time)) return null;
+  if(typeof raw.label !== "string" || !raw.label.trim()) return null;
+
+  const [h,m] = raw.time.split(":").map(Number);
+  if(!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) return null;
+
+  let days = Array.isArray(raw.days)
+    ? raw.days.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
+    : ALL_DAYS.slice();
+  days = [...new Set(days)].sort((a,b) => a-b);
+  if(days.length === 0) days = ALL_DAYS.slice();
+
+  let duration = Number(raw.duration);
+  if(!Number.isFinite(duration) || duration < 1 || duration > 1440) duration = DEFAULT_DURATION;
+
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+    time: String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0"),
+    label: raw.label.trim().slice(0,200),
+    days,
+    duration: Math.round(duration)
+  };
+}
+
+function load(){
+  try{
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if(legacy) raw = legacy; // migrate old saves forward
+    }
+    const parsed = raw ? JSON.parse(raw) : [];
+    items = Array.isArray(parsed) ? parsed.map(normalise).filter(Boolean) : [];
+  }catch(e){
+    items = [];
+  }
+}
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }catch(e){
+    showBanner("warn", "Could not save — your browser storage may be full or blocked.");
+  }
+  // In the native app, keep the OS alarms in step with the edited routine
+  if(typeof syncNativeSchedule === "function") syncNativeSchedule();
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function to12h(t){
+  const [h,m] = t.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ":" + String(m).padStart(2,"0") + " " + period;
+}
+
+function minutesOf(t){
+  const [h,m] = t.split(":").map(Number);
+  return h*60 + m;
+}
+
+// Sort key that respects the 4 AM day boundary.
+function sortKey(item){
+  const mins = minutesOf(item.time);
+  return mins < DAY_START_HOUR*60 ? mins + 1440 : mins;
+}
+
+function sortedItems(){
+  return [...items].sort((a,b) => sortKey(a) - sortKey(b) || a.label.localeCompare(b.label));
+}
+
+function isOvernight(item){
+  return minutesOf(item.time) < DAY_START_HOUR*60;
+}
+
+function daysLabel(days){
+  if(days.length === 7) return "";
+  if(days.length === 0) return "Never";
+  const s = [...days].sort((a,b) => a-b);
+  // Contiguous run, e.g. Sun-Thu
+  let contiguous = true;
+  for(let i=1;i<s.length;i++){ if(s[i] !== s[i-1]+1){ contiguous = false; break; } }
+  if(contiguous && s.length >= 3) return DAY_NAMES[s[0]] + "–" + DAY_NAMES[s[s.length-1]];
+  if(s.length === 2 && s[0] === 5 && s[1] === 6) return "Fri & Sat";
+  if(s.length === 2 && s[0] === 0 && s[1] === 6) return "Sat & Sun";
+  return s.map(d => DAY_NAMES[d]).join(", ");
+}
+
+function durationLabel(mins){
+  if(mins < 60) return mins + " min";
+  const h = Math.floor(mins/60), m = mins % 60;
+  return m ? h + "h " + m + "m" : h + (h === 1 ? " hour" : " hours");
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+function escapeAttr(str){ return String(str).replace(/"/g,"&quot;"); }
+
+function showBanner(type, text){
+  const el = document.getElementById("banner");
+  el.innerHTML = '<div class="banner ' + type + '">' + escapeHtml(text) + '</div>';
+  if(type !== "warn"){
+    setTimeout(() => {
+      const cur = el.querySelector(".banner");
+      if(cur && cur.textContent === text) el.innerHTML = "";
+    }, 4500);
+  }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function dayPickerHTML(selected){
+  let html = '<div><label>Repeat on</label><div class="daypick" id="dayPick">';
+  for(let d=0; d<7; d++){
+    html += '<button type="button" class="daybtn' + (selected.includes(d) ? " on" : "") +
+            '" data-day="' + d + '" aria-label="' + DAY_NAMES[d] + '">' + DAY_INIT[d] + '</button>';
+  }
+  html += '</div><div class="daypick-presets">' +
+          '<button type="button" class="mini" data-preset="all">Every day</button>' +
+          '<button type="button" class="mini" data-preset="classdays">Sun–Thu</button>' +
+          '<button type="button" class="mini" data-preset="weekend">Fri & Sat</button>' +
+          '</div></div>';
+  return html;
+}
+
+function durationSelectHTML(value){
+  let html = '<select class="fld" id="fldDuration">';
+  const opts = DURATION_OPTIONS.includes(value) ? DURATION_OPTIONS : [value].concat(DURATION_OPTIONS).sort((a,b)=>a-b);
+  opts.forEach(v => {
+    html += '<option value="' + v + '"' + (v === value ? " selected" : "") + '>' + durationLabel(v) + '</option>';
+  });
+  html += '</select>';
+  return html;
+}
+
+function formHTML(item, mode){
+  const time = item ? item.time : "";
+  const label = item ? item.label : "";
+  const duration = item ? item.duration : DEFAULT_DURATION;
+  return '' +
+    '<div class="form-grid">' +
+      '<input type="text" class="fld wide" id="fldLabel" placeholder="What do you do?" value="' + escapeAttr(label) + '" maxlength="200" />' +
+      '<div class="form-row">' +
+        '<div><label>Time</label><br/><input type="time" class="fld" id="fldTime" value="' + time + '" /></div>' +
+        '<div><label>Duration</label><br/>' + durationSelectHTML(duration) + '</div>' +
+      '</div>' +
+      dayPickerHTML(draftDays) +
+      '<div class="form-actions">' +
+        '<button class="btn primary" id="' + (mode === "edit" ? "saveEdit" : "saveNew") + '">' + (mode === "edit" ? "Save" : "Add") + '</button>' +
+        '<button class="btn ghost" id="' + (mode === "edit" ? "cancelEdit" : "cancelNew") + '">Cancel</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function addRowHTML(){
+  if(addingNew){
+    return '<div class="add-dot"></div><div class="item-card">' + formHTML(null, "add") + '</div>';
+  }
+  return '<div class="add-dot"></div><button class="add-btn" id="openAdd">+ Add a routine item</button>';
+}
+
+function render(){
+  const wrap = document.getElementById("listWrap");
+  const list = sortedItems();
+
+  if(list.length === 0 && !addingNew){
+    wrap.innerHTML =
+      '<div class="empty-state">' +
+        '<h3>No routine yet</h3>' +
+        '<p>Start from a ready-made template, or add your own items one by one.</p>' +
+        '<button class="btn primary" id="emptyTemplates">✨ Browse Templates</button>' +
+      '</div>' +
+      '<div class="add-item-shell">' + addRowHTML() + '</div>';
+    const et = document.getElementById("emptyTemplates");
+    if(et) et.onclick = () => openTemplates(false);
+    attachFormHandlers();
+    return;
+  }
+
+  let html = '<div class="rail">';
+  list.forEach(item => {
+    const night = isOvernight(item) ? " overnight" : "";
+    if(editingId === item.id){
+      html += '<div class="item' + night + '"><div class="dot"></div><div class="item-card">' +
+              formHTML(item, "edit") + '</div></div>';
+    } else {
+      const dl = daysLabel(item.days);
+      let chips = '';
+      if(dl) chips += '<span class="chip days">' + escapeHtml(dl) + '</span>';
+      chips += '<span class="chip">' + escapeHtml(durationLabel(item.duration)) + '</span>';
+      if(isOvernight(item)) chips += '<span class="chip night">next day</span>';
+      html +=
+        '<div class="item' + night + '">' +
+          '<div class="dot"></div>' +
+          '<div class="item-card"><div class="item-row">' +
+            '<div class="item-time">' + to12h(item.time) + '</div>' +
+            '<div class="item-main">' +
+              '<div class="item-label">' + escapeHtml(item.label) + '</div>' +
+              '<div class="item-meta">' + chips + '</div>' +
+            '</div>' +
+            '<div class="item-actions">' +
+              '<button class="icon-btn editBtn" data-id="' + item.id + '" title="Edit" aria-label="Edit">✎</button>' +
+              '<button class="icon-btn deleteBtn" data-id="' + item.id + '" title="Delete" aria-label="Delete">🗑</button>' +
+            '</div>' +
+          '</div></div>' +
+        '</div>';
+    }
+  });
+  html += '<div class="add-item-shell">' + addRowHTML() + '</div></div>';
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll(".editBtn").forEach(b => {
+    b.onclick = () => {
+      const it = items.find(i => i.id === b.dataset.id);
+      if(!it) return;
+      editingId = b.dataset.id;
+      addingNew = false;
+      draftDays = it.days.slice();
+      render();
+    };
+  });
+  wrap.querySelectorAll(".deleteBtn").forEach(b => {
+    b.onclick = () => {
+      items = items.filter(i => i.id !== b.dataset.id);
+      if(editingId === b.dataset.id) editingId = null;
+      save(); render();
+    };
+  });
+
+  attachFormHandlers();
+}
+
+function attachFormHandlers(){
+  // Day toggles
+  document.querySelectorAll("#dayPick .daybtn").forEach(btn => {
+    btn.onclick = () => {
+      const d = Number(btn.dataset.day);
+      if(draftDays.includes(d)) draftDays = draftDays.filter(x => x !== d);
+      else draftDays = [...draftDays, d].sort((a,b) => a-b);
+      btn.classList.toggle("on");
+    };
+  });
+  document.querySelectorAll(".mini[data-preset]").forEach(btn => {
+    btn.onclick = () => {
+      const p = btn.dataset.preset;
+      if(p === "all") draftDays = ALL_DAYS.slice();
+      else if(p === "classdays") draftDays = [0,1,2,3,4];
+      else if(p === "weekend") draftDays = [5,6];
+      document.querySelectorAll("#dayPick .daybtn").forEach(b => {
+        b.classList.toggle("on", draftDays.includes(Number(b.dataset.day)));
+      });
+    };
+  });
+
+  const openAdd = document.getElementById("openAdd");
+  if(openAdd) openAdd.onclick = () => {
+    addingNew = true; editingId = null;
+    draftDays = ALL_DAYS.slice();
+    render();
+    const f = document.getElementById("fldLabel");
+    if(f && f.focus) f.focus();
+  };
+
+  const readForm = () => {
+    const time = document.getElementById("fldTime").value;
+    const label = document.getElementById("fldLabel").value.trim();
+    const duration = Number(document.getElementById("fldDuration").value);
+    if(!time){ showBanner("warn", "Please pick a time."); return null; }
+    if(!label){ showBanner("warn", "Please describe what you do at that time."); return null; }
+    if(draftDays.length === 0){ showBanner("warn", "Pick at least one day to repeat on."); return null; }
+    return { time, label, duration, days: draftDays.slice() };
+  };
+
+  const saveNew = document.getElementById("saveNew");
+  if(saveNew) saveNew.onclick = () => {
+    const v = readForm();
+    if(!v) return;
+    const it = normalise({ id: uid(), ...v });
+    if(!it){ showBanner("warn", "That entry looks invalid — please check the time."); return; }
+    items.push(it);
+    addingNew = false;
+    save(); render();
+  };
+  const cancelNew = document.getElementById("cancelNew");
+  if(cancelNew) cancelNew.onclick = () => { addingNew = false; render(); };
+
+  const saveEdit = document.getElementById("saveEdit");
+  if(saveEdit) saveEdit.onclick = () => {
+    const v = readForm();
+    if(!v) return;
+    const it = normalise({ id: editingId, ...v });
+    if(!it){ showBanner("warn", "That entry looks invalid — please check the time."); return; }
+    items = items.map(i => i.id === editingId ? it : i);
+    editingId = null;
+    save(); render();
+  };
+  const cancelEdit = document.getElementById("cancelEdit");
+  if(cancelEdit) cancelEdit.onclick = () => { editingId = null; render(); };
+}
+
+/* ============================================================
+   TEMPLATES
+   ============================================================ */
+const CLASS_DAYS = [0,1,2,3,4];   // Sun–Thu (standard Bangladesh school week)
+const TEMPLATES = [
+  {
+    name: "University Student",
+    desc: "Classes, study blocks and a realistic evening. You'll pick which days you have class.",
+    askClassDays: true,
+    items: [
+      { time:"06:00", label:"Wake up",                       duration:10,  days:ALL_DAYS },
+      { time:"06:15", label:"Exercise or a short walk",      duration:45,  days:ALL_DAYS },
+      { time:"07:15", label:"Shower and get ready",          duration:30,  days:ALL_DAYS },
+      { time:"07:50", label:"Breakfast",                     duration:20,  days:ALL_DAYS },
+      { time:"08:30", label:"Leave for university",          duration:10,  classDay:true },
+      { time:"09:40", label:"Classes",                       duration:240, classDay:true },
+      { time:"13:30", label:"Lunch break",                   duration:45,  classDay:true },
+      { time:"14:30", label:"Library / self study",          duration:120, classDay:true },
+      { time:"18:00", label:"Head home",                     duration:30,  classDay:true },
+      { time:"19:30", label:"Dinner and family time",        duration:60,  days:ALL_DAYS },
+      { time:"21:00", label:"Assignments and revision",      duration:120, days:ALL_DAYS },
+      { time:"23:30", label:"Wind down, no screens",         duration:30,  days:ALL_DAYS },
+      { time:"00:00", label:"Sleep",                         duration:420, days:ALL_DAYS }
+    ]
+  },
+  {
+    name: "Exam Week",
+    desc: "Long focused study blocks with proper breaks, every day of the week. Built around spaced repetition.",
+    items: [
+      { time:"05:30", label:"Wake up",                       duration:10,  days:ALL_DAYS },
+      { time:"06:00", label:"Study block 1 — hardest topic", duration:120, days:ALL_DAYS },
+      { time:"08:00", label:"Breakfast and break",           duration:45,  days:ALL_DAYS },
+      { time:"09:00", label:"Study block 2",                 duration:120, days:ALL_DAYS },
+      { time:"11:15", label:"Practice questions",            duration:90,  days:ALL_DAYS },
+      { time:"13:00", label:"Lunch and rest",                duration:60,  days:ALL_DAYS },
+      { time:"14:30", label:"Study block 3",                 duration:120, days:ALL_DAYS },
+      { time:"16:45", label:"Walk or light exercise",        duration:45,  days:ALL_DAYS },
+      { time:"18:00", label:"Revise today's notes",          duration:90,  days:ALL_DAYS },
+      { time:"20:00", label:"Dinner",                        duration:45,  days:ALL_DAYS },
+      { time:"21:00", label:"Light revision — flashcards",   duration:60,  days:ALL_DAYS },
+      { time:"22:30", label:"Sleep",                         duration:420, days:ALL_DAYS }
+    ]
+  },
+  {
+    name: "Ramadan",
+    desc: "Structured around suhoor, iftar and prayer times, with study slots placed where energy is highest.",
+    items: [
+      { time:"03:45", label:"Suhoor",                        duration:45,  days:ALL_DAYS },
+      { time:"04:40", label:"Fajr prayer",                   duration:20,  days:ALL_DAYS },
+      { time:"05:10", label:"Quran recitation",              duration:40,  days:ALL_DAYS },
+      { time:"06:00", label:"Rest",                          duration:150, days:ALL_DAYS },
+      { time:"09:00", label:"Study / work — peak focus",     duration:180, days:ALL_DAYS },
+      { time:"13:15", label:"Dhuhr prayer",                  duration:20,  days:ALL_DAYS },
+      { time:"14:00", label:"Light study or reading",        duration:90,  days:ALL_DAYS },
+      { time:"16:30", label:"Asr prayer",                    duration:20,  days:ALL_DAYS },
+      { time:"17:00", label:"Rest and prepare for iftar",    duration:60,  days:ALL_DAYS },
+      { time:"18:20", label:"Iftar",                         duration:40,  days:ALL_DAYS },
+      { time:"19:15", label:"Maghrib prayer",                duration:20,  days:ALL_DAYS },
+      { time:"20:30", label:"Isha and Taraweeh",             duration:90,  days:ALL_DAYS },
+      { time:"22:30", label:"Sleep",                         duration:300, days:ALL_DAYS }
+    ]
+  },
+  {
+    name: "Simple Day",
+    desc: "A light, flexible frame with just the essentials. Good if you want to build your own from a clean base.",
+    items: [
+      { time:"07:00", label:"Wake up",                duration:15,  days:ALL_DAYS },
+      { time:"08:00", label:"Breakfast",              duration:30,  days:ALL_DAYS },
+      { time:"09:00", label:"Focused work or study",  duration:180, days:ALL_DAYS },
+      { time:"13:00", label:"Lunch",                  duration:45,  days:ALL_DAYS },
+      { time:"15:00", label:"Second work block",      duration:120, days:ALL_DAYS },
+      { time:"18:00", label:"Exercise",               duration:45,  days:ALL_DAYS },
+      { time:"20:00", label:"Dinner",                 duration:45,  days:ALL_DAYS },
+      { time:"23:00", label:"Sleep",                  duration:480, days:ALL_DAYS }
+    ]
+  }
+];
+
+function applyTemplate(t, classDays){
+  const chosen = classDays && classDays.length ? classDays : CLASS_DAYS;
+  items = t.items
+    .map(x => normalise({
+      id: uid(),
+      time: x.time,
+      label: x.label,
+      duration: x.duration,
+      days: x.classDay ? chosen.slice() : (x.days || ALL_DAYS)
+    }))
+    .filter(Boolean);
+  editingId = null; addingNew = false;
+  save(); render();
+  showBanner("info", '"' + t.name + '" loaded — edit anything to make it yours.');
+}
+
+function closeModal(){ document.getElementById("modalHost").innerHTML = ""; }
+
+// Step 2 for templates that need to know which days the user has class.
+// Useful when the timetable isn't a fixed Sun–Thu week — makeup classes on
+// Friday, or a schedule that runs all seven days.
+function openClassDayStep(t){
+  let classDays = CLASS_DAYS.slice();
+
+  let html =
+    '<div class="modal-back" id="modalBack"><div class="modal">' +
+      '<h2>Which days do you have class?</h2>' +
+      '<div class="modal-sub">Only the university items follow these days. Wake up, meals, study and sleep stay every day. You can change any of it afterwards.</div>' +
+      '<div class="daypick" id="classPick">';
+  for(let d=0; d<7; d++){
+    html += '<button type="button" class="daybtn' + (classDays.includes(d) ? " on" : "") +
+            '" data-day="' + d + '" aria-label="' + DAY_NAMES[d] + '">' + DAY_INIT[d] + '</button>';
+  }
+  html += '</div><div class="daypick-presets">' +
+            '<button type="button" class="mini" data-cpreset="sunthu">Sun–Thu</button>' +
+            '<button type="button" class="mini" data-cpreset="sunfri">Sun–Fri</button>' +
+            '<button type="button" class="mini" data-cpreset="all">All 7 days</button>' +
+          '</div>' +
+          '<div class="how-note" style="margin-top:18px;">Have occasional makeup classes on a day you didn\'t pick? Include it here, then trim the times later — or add a separate item just for it.</div>' +
+          '<div class="form-actions" style="margin-top:18px;">' +
+            '<button class="btn primary" id="applyTpl">Load routine</button>' +
+            '<button class="btn ghost" id="backTpl">Back</button>' +
+          '</div>' +
+        '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+
+  const refresh = () => {
+    document.querySelectorAll("#classPick .daybtn").forEach(b => {
+      b.classList.toggle("on", classDays.includes(Number(b.dataset.day)));
+    });
+  };
+
+  document.querySelectorAll("#classPick .daybtn").forEach(btn => {
+    btn.onclick = () => {
+      const d = Number(btn.dataset.day);
+      if(classDays.includes(d)) classDays = classDays.filter(x => x !== d);
+      else classDays = [...classDays, d].sort((a,b) => a-b);
+      refresh();
+    };
+  });
+  document.querySelectorAll(".mini[data-cpreset]").forEach(btn => {
+    btn.onclick = () => {
+      const p = btn.dataset.cpreset;
+      if(p === "sunthu") classDays = [0,1,2,3,4];
+      else if(p === "sunfri") classDays = [0,1,2,3,4,5];
+      else classDays = ALL_DAYS.slice();
+      refresh();
+    };
+  });
+
+  document.getElementById("applyTpl").onclick = () => {
+    if(classDays.length === 0){
+      showBanner("warn", "Pick at least one class day.");
+      return;
+    }
+    applyTemplate(t, classDays);
+    closeModal();
+  };
+  document.getElementById("backTpl").onclick = () => openTemplates(true);
+  document.getElementById("modalBack").onclick = (e) => {
+    if(e.target.id === "modalBack") closeModal();
+  };
+}
+
+function openTemplates(skipConfirm){
+  let html =
+    '<div class="modal-back" id="modalBack"><div class="modal">' +
+      '<h2>Start from a template</h2>' +
+      '<div class="modal-sub">Pick one, then edit anything you like. This replaces your current routine.</div>';
+  TEMPLATES.forEach((t, i) => {
+    html += '<div class="tpl" data-tpl="' + i + '">' +
+              '<div class="tpl-name">' + escapeHtml(t.name) + '</div>' +
+              '<div class="tpl-desc">' + escapeHtml(t.desc) + ' · ' + t.items.length + ' items</div>' +
+            '</div>';
+  });
+  html += '<button class="btn ghost" id="closeModal" style="margin-top:10px;">Cancel</button>' +
+          '</div></div>';
+  document.getElementById("modalHost").innerHTML = html;
+
+  document.getElementById("closeModal").onclick = closeModal;
+  document.getElementById("modalBack").onclick = (e) => {
+    if(e.target.id === "modalBack") closeModal();
+  };
+  document.querySelectorAll(".tpl").forEach(el => {
+    el.onclick = () => {
+      const t = TEMPLATES[Number(el.dataset.tpl)];
+      if(!t) return;
+      if(!skipConfirm && items.length > 0 &&
+         !confirm("This will replace your current routine. Continue?")) return;
+      if(t.askClassDays){ openClassDayStep(t); return; }
+      applyTemplate(t, null);
+      closeModal();
+    };
+  });
+}
+
+document.getElementById("btnTemplates").onclick = () => openTemplates(false);
+
+/* ============================================================
+   CALENDAR (.ics)
+   ------------------------------------------------------------
+   Written to import cleanly across Google, Apple, Samsung,
+   Outlook and Thunderbird:
+     * CLASS:PRIVATE      - without it the spec default is PUBLIC, and Google
+                            Calendar can make imported events publicly visible.
+     * TRANSP:TRANSPARENT - a routine shouldn't mark you "busy" to others.
+     * Floating local time - 6:00 AM stays 6:00 AM in any timezone, which is
+                            what a daily routine means. Avoids a VTIMEZONE block.
+     * Lines folded at 75 octets per RFC 5545 §3.1.
+   ============================================================ */
+function pad2(n){ return String(n).padStart(2,"0"); }
+
+function escapeICS(str){
+  // Backslash first, or later escapes get double-escaped.
+  return String(str)
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function foldICSLine(line){
+  const enc = new TextEncoder().encode(line);
+  if(enc.length <= 75) return line;
+  const dec = new TextDecoder();
+  const parts = [];
+  let start = 0, limit = 75;
+  while(start < enc.length){
+    let end = Math.min(start + limit, enc.length);
+    while(end > start && end < enc.length && (enc[end] & 0xC0) === 0x80) end--;
+    parts.push(dec.decode(enc.slice(start, end)));
+    start = end;
+    limit = 74; // continuation lines lose one octet to the leading space
+  }
+  return parts.join("\r\n ");
+}
+
+function fmtLocal(d){
+  return d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) +
+         "T" + pad2(d.getHours()) + pad2(d.getMinutes()) + "00";
+}
+function fmtUTC(d){
+  return d.getUTCFullYear() + pad2(d.getUTCMonth()+1) + pad2(d.getUTCDate()) +
+         "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z";
+}
+
+// DTSTART must land on a day the rule actually includes, otherwise some
+// clients silently shift or drop the first occurrence.
+function firstOccurrence(days, h, m){
+  const now = new Date();
+  for(let i=0;i<7;i++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i, h, m, 0, 0);
+    if(days.includes(d.getDay())) return d;
+  }
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+}
+
+function generateICS(list){
+  const now = new Date();
+  const stamp = fmtUTC(now);
+  const sorted = [...list].sort((a,b) => sortKey(a) - sortKey(b));
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//ABM IT//Routina Daily Routine Planner//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:Routina — My Daily Routine",
+    "X-WR-CALDESC:Daily routine reminders generated by Routina (ABM IT)",
+    "X-PUBLISHED-TTL:PT12H"
+  ];
+
+  sorted.forEach((item, idx) => {
+    const [h,m] = item.time.split(":").map(Number);
+    const start = firstOccurrence(item.days, h, m);
+    const end = new Date(start.getTime() + item.duration * 60000);
+    const rrule = item.days.length === 7
+      ? "RRULE:FREQ=DAILY"
+      : "RRULE:FREQ=WEEKLY;BYDAY=" + item.days.map(d => ICS_DAYS[d]).join(",");
+
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:routina-" + idx + "-" + now.getTime() + "@abmit.routina",
+      "DTSTAMP:" + stamp,
+      "DTSTART:" + fmtLocal(start),
+      "DTEND:" + fmtLocal(end),
+      rrule,
+      "SUMMARY:" + escapeICS(item.label),
+      "DESCRIPTION:" + escapeICS(item.label + " — from your Routina daily routine."),
+      "CATEGORIES:ROUTINE",
+      "CLASS:PRIVATE",
+      "TRANSP:TRANSPARENT",
+      "STATUS:CONFIRMED",
+      "SEQUENCE:0",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:" + escapeICS(item.label),
+      "TRIGGER;RELATED=START:PT0S",
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+
+  lines.push("END:VCALENDAR");
+  return lines.map(foldICSLine).join("\r\n") + "\r\n";
+}
+
+/* ============================================================
+   NATIVE REMINDERS  (Android app build only)
+   ------------------------------------------------------------
+   In the installed app we don't need the calendar workaround: the OS
+   schedules the notifications directly, so they fire at the exact minute
+   even when the app is closed. On the web this whole block is inert and
+   the calendar export is used instead.
+   ============================================================ */
+const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const LN = isNative && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+
+let remindersOn = false;
+
+function reminderStateKey(){ return "routina_reminders_on"; }
+function loadReminderState(){
+  try{ return localStorage.getItem(reminderStateKey()) === "1"; }catch(e){ return false; }
+}
+function saveReminderState(){
+  try{ localStorage.setItem(reminderStateKey(), remindersOn ? "1" : "0"); }catch(e){}
+}
+
+// Notification IDs must be numeric and stable. Each item needs one
+// notification per selected weekday, so the day is folded into the ID.
+function notifId(itemId, weekday){
+  let h = 0;
+  for(let i=0;i<itemId.length;i++) h = (h*31 + itemId.charCodeAt(i)) % 250000;
+  return h * 8 + weekday + 1000;
+}
+
+async function cancelAllNative(){
+  if(!LN) return;
+  try{
+    const pending = await LN.getPending();
+    if(pending && pending.notifications && pending.notifications.length){
+      await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+    }
+  }catch(e){}
+}
+
+async function scheduleAllNative(){
+  if(!LN) return;
+  await cancelAllNative();
+  if(items.length === 0) return;
+
+  const notifications = [];
+  items.forEach(item => {
+    const [h,m] = item.time.split(":").map(Number);
+    if(item.days.length === 7){
+      // Daily: a single repeating notification
+      notifications.push({
+        id: notifId(item.id, 7),
+        title: "Routina",
+        body: item.label,
+        schedule: { on: { hour: h, minute: m }, allowWhileIdle: true },
+        smallIcon: "ic_stat_routina",
+        sound: "default"
+      });
+    } else {
+      // Specific weekdays: one repeating notification each.
+      // Capacitor's weekday is 1-indexed starting at Sunday.
+      item.days.forEach(d => {
+        notifications.push({
+          id: notifId(item.id, d),
+          title: "Routina",
+          body: item.label,
+          schedule: { on: { weekday: d + 1, hour: h, minute: m }, allowWhileIdle: true },
+          smallIcon: "ic_stat_routina",
+          sound: "default"
+        });
+      });
+    }
+  });
+
+  // Android caps concurrently scheduled alarms; stay well under it.
+  if(notifications.length > 480) notifications.length = 480;
+  await LN.schedule({ notifications });
+}
+
+async function syncNativeSchedule(){
+  if(isNative && remindersOn){
+    try{ await scheduleAllNative(); }
+    catch(e){ showBanner("warn", "Could not update your reminders."); }
+  }
+}
+
+function updateNativeUI(){
+  const label = document.getElementById("nativeLabel");
+  const btn = document.getElementById("btnNativeToggle");
+  const icon = document.getElementById("nativeIcon");
+  if(!label || !btn) return;
+  label.textContent = "Reminders " + (remindersOn ? "ON" : "OFF");
+  btn.textContent = remindersOn ? "Turn Off" : "Turn On";
+  if(icon) icon.textContent = remindersOn ? "🔔" : "🔕";
+}
+
+async function enableNativeReminders(){
+  try{
+    let perm = await LN.checkPermissions();
+    if(perm.display !== "granted") perm = await LN.requestPermissions();
+    if(perm.display !== "granted"){
+      showBanner("warn", "Notification permission was denied. Enable it in your phone's app settings.");
+      return;
+    }
+    // Android 12+ requires a separate grant to fire alarms at an exact minute
+    if(LN.checkExactNotificationSetting){
+      try{
+        const exact = await LN.checkExactNotificationSetting();
+        if(exact.exact_alarm !== "granted" && LN.changeExactNotificationSetting){
+          await LN.changeExactNotificationSetting();
+        }
+      }catch(e){}
+    }
+    await scheduleAllNative();
+    remindersOn = true;
+    saveReminderState();
+    updateNativeUI();
+    showBanner("ok", "Reminders are on. You'll be alerted at each time, even with the app closed.");
+  }catch(e){
+    showBanner("warn", "Could not set up reminders on this device.");
+  }
+}
+
+async function disableNativeReminders(){
+  remindersOn = false;
+  saveReminderState();
+  await cancelAllNative();
+  updateNativeUI();
+  showBanner("info", "Reminders turned off.");
+}
+
+// Swap the calendar card for a real reminder toggle in the installed app.
+function setupNativeMode(){
+  if(!isNative || !LN) return;
+
+  const card = document.querySelector(".status-row");
+  if(card){
+    card.innerHTML =
+      '<div class="info">' +
+        '<span id="nativeIcon" style="font-size:20px;">🔕</span>' +
+        '<div>' +
+          '<div class="label" id="nativeLabel">Reminders OFF</div>' +
+          '<div class="desc">Alerts fire at the exact time on the days you chose, even when the app is closed</div>' +
+        '</div>' +
+      '</div>' +
+      '<button class="btn primary" id="btnNativeToggle">Turn On</button>';
+    document.getElementById("btnNativeToggle").onclick = () =>
+      remindersOn ? disableNativeReminders() : enableNativeReminders();
+  }
+
+  // The install button is a web-only concept.
+  const installBtn = document.getElementById("btnInstall");
+  if(installBtn) installBtn.style.display = "none";
+
+  // Android's WebView has no print engine. Printing happens by saving the PDF
+  // and printing from the app that opens it, so a Print button here would
+  // promise something the app can't do.
+  const printBtn = document.getElementById("btnPrint");
+  if(printBtn) printBtn.style.display = "none";
+
+  remindersOn = loadReminderState();
+  updateNativeUI();
+  if(remindersOn) scheduleAllNative().catch(() => {});
+}
+
+// Android's WebView can't perform a normal browser download, so on native we
+// write the file to app storage and hand it to the system share sheet, which
+// lets the user save it, print it, or send it anywhere.
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result);
+      const comma = res.indexOf(",");
+      resolve(comma >= 0 ? res.slice(comma + 1) : res);
+    };
+    reader.onerror = () => reject(new Error("read failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function saveNative(blob, filename){
+  const FS = window.Capacitor.Plugins.Filesystem;
+  const Sh = window.Capacitor.Plugins.Share;
+  if(!FS){ throw new Error("Filesystem plugin unavailable"); }
+
+  const data = await blobToBase64(blob);
+  const written = await FS.writeFile({
+    path: filename,
+    data,
+    directory: "CACHE"
+  });
+
+  if(Sh && Sh.share){
+    try{
+      await Sh.share({
+        title: filename,
+        url: written.uri,
+        dialogTitle: "Save or share your routine"
+      });
+      return;
+    }catch(e){
+      // User dismissed the sheet, or no app can handle it — fall through
+      // so they still learn where the file went.
+      if(e && /cancel/i.test(e.message || "")) return;
+    }
+  }
+  showBanner("ok", "Saved to the app's files as " + filename + ".");
+}
+
+function downloadBlob(blob, filename){
+  if(isNative){
+    saveNative(blob, filename).catch(() => {
+      showBanner("warn", "Could not save " + filename + " on this device.");
+    });
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById("closeHowTo").onclick = () => {
+  document.getElementById("howTo").style.display = "none";
+};
+
+document.getElementById("btnAlarmsMain").onclick = () => {
+  if(items.length === 0){ showBanner("warn", "Add at least one routine item first."); return; }
+  try{
+    const ics = generateICS(items);
+    downloadBlob(new Blob([ics], { type: "text/calendar;charset=utf-8" }), "routina-alarms.ics");
+    const how = document.getElementById("howTo");
+    how.style.display = "block";
+    if(typeof how.scrollIntoView === "function") how.scrollIntoView({ behavior:"smooth", block:"center" });
+  }catch(e){
+    showBanner("warn", "Could not create the calendar file on this browser.");
+  }
+};
+
+/* ============================================================
+   PNG EXPORT  (Canvas — no external library)
+   ============================================================ */
+function wrapText(ctx, text, maxWidth){
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = "";
+  words.forEach(w => {
+    const test = line ? line + " " + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else { line = test; }
+  });
+  if(line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
+async function buildRoutineImage(){
+  const sorted = sortedItems();
+  if(document.fonts && document.fonts.ready){
+    try{ await document.fonts.ready; }catch(e){}
+  }
+
+  const W = 1000, PAD = 70, TIME_W = 200;
+  const LABEL_X = PAD + 40 + TIME_W;
+  const LABEL_MAX = W - LABEL_X - PAD;
+  const LINE_H = 34, META_H = 26, ROW_GAP = 28;
+
+  const measure = document.createElement("canvas").getContext("2d");
+  measure.font = "500 25px Manrope, sans-serif";
+  const rows = sorted.map(it => {
+    const lines = wrapText(measure, it.label, LABEL_MAX);
+    const meta = [daysLabel(it.days), durationLabel(it.duration)].filter(Boolean).join("  ·  ");
+    return { time: to12h(it.time), lines, meta, h: lines.length*LINE_H + META_H };
+  });
+
+  const headerH = 230, footerH = 150;
+  const bodyH = rows.reduce((s,r) => s + r.h + ROW_GAP, 0);
+  const H = headerH + bodyH + footerH;
+
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = "#0d1117";
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = "#d4af6a";
+  ctx.font = "700 15px Manrope, sans-serif";
+  ctx.fillText("MY DAILY ROUTINE", PAD, 80);
+
+  ctx.fillStyle = "#eef1f5";
+  ctx.font = "700 58px Fraunces, Georgia, serif";
+  ctx.fillText("Routina", PAD, 145);
+
+  ctx.fillStyle = "#8b96a5";
+  ctx.font = "400 22px Manrope, sans-serif";
+  ctx.fillText(sorted.length + (sorted.length === 1 ? " task" : " tasks") + " · " +
+    new Date().toLocaleDateString(undefined, { day:"numeric", month:"short", year:"numeric" }), PAD, 182);
+
+  const railX = PAD + 6;
+  const railTop = headerH - 30;
+  const railBottom = headerH + bodyH - ROW_GAP;
+  const grad = ctx.createLinearGradient(0, railTop, 0, Math.max(railTop+1, railBottom));
+  grad.addColorStop(0, "#3b5bab");
+  grad.addColorStop(0.5, "#4fa8a0");
+  grad.addColorStop(1, "#d4af6a");
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(railX, railTop);
+  ctx.lineTo(railX, railBottom);
+  ctx.stroke();
+
+  let y = headerH;
+  rows.forEach(row => {
+    ctx.beginPath();
+    ctx.arc(railX, y - 8, 8, 0, Math.PI*2);
+    ctx.fillStyle = "#0d1117";
+    ctx.fill();
+    ctx.strokeStyle = "#4fa8a0";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#d4af6a";
+    ctx.font = "600 26px Fraunces, Georgia, serif";
+    ctx.fillText(row.time, PAD + 40, y);
+
+    ctx.fillStyle = "#eef1f5";
+    ctx.font = "500 25px Manrope, sans-serif";
+    row.lines.forEach((ln,i) => ctx.fillText(ln, LABEL_X, y + i*LINE_H));
+
+    if(row.meta){
+      ctx.fillStyle = "#6f7c8c";
+      ctx.font = "500 17px Manrope, sans-serif";
+      ctx.fillText(row.meta, LABEL_X, y + row.lines.length*LINE_H + 2);
+    }
+
+    y += row.h + ROW_GAP;
+  });
+
+  const fy = H - footerH + 40;
+  ctx.strokeStyle = "#2a323d";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PAD, fy-30);
+  ctx.lineTo(W-PAD, fy-30);
+  ctx.stroke();
+
+  ctx.fillStyle = "#eef1f5";
+  ctx.font = "700 24px Fraunces, Georgia, serif";
+  ctx.fillText("Routina", PAD, fy+10);
+  ctx.fillStyle = "#8b96a5";
+  ctx.font = "400 19px Manrope, sans-serif";
+  ctx.fillText("Daily Routine Planner by ABM IT", PAD, fy+42);
+  ctx.textAlign = "right";
+  ctx.fillText("iftiazabm@gmail.com", W-PAD, fy+10);
+  ctx.fillText("+880 1312-567083", W-PAD, fy+42);
+  ctx.textAlign = "left";
+
+  return canvas;
+}
+
+document.getElementById("btnImage").onclick = async () => {
+  if(items.length === 0){ showBanner("warn", "Add at least one routine item first."); return; }
+  const btn = document.getElementById("btnImage");
+  const original = btn.textContent;
+  btn.textContent = "Rendering…"; btn.disabled = true;
+  try{
+    const canvas = await buildRoutineImage();
+    await new Promise((resolve) => {
+      canvas.toBlob(blob => {
+        if(!blob){ showBanner("warn", "Could not generate the image on this browser."); resolve(); return; }
+        downloadBlob(blob, "my-routine.png");
+        showBanner("ok", "Image saved as my-routine.png — ready to share or print.");
+        resolve();
+      }, "image/png");
+    });
+  }catch(e){
+    showBanner("warn", "Could not generate the image on this browser.");
+  }finally{
+    btn.textContent = original; btn.disabled = false;
+  }
+};
+
+/* ============================================================
+   PDF EXPORT  (hand-built — no external library)
+   PDF is a text format, so it can be emitted directly. Using the built-in
+   Helvetica/Times fonts means nothing needs embedding: files stay a few KB
+   and the text remains selectable and searchable.
+   ============================================================ */
+// The built-in fonts use WinAnsiEncoding, which places typographic punctuation
+// at byte values that differ from their Unicode code points. Without this map,
+// an en-dash or curly quote is silently dropped from the output.
+const WINANSI_MAP = {
+  0x20AC:0x80, 0x201A:0x82, 0x0192:0x83, 0x201E:0x84, 0x2026:0x85, 0x2020:0x86,
+  0x2021:0x87, 0x02C6:0x88, 0x2030:0x89, 0x0160:0x8A, 0x2039:0x8B, 0x0152:0x8C,
+  0x017D:0x8E, 0x2018:0x91, 0x2019:0x92, 0x201C:0x93, 0x201D:0x94, 0x2022:0x95,
+  0x2013:0x96, 0x2014:0x97, 0x02DC:0x98, 0x2122:0x99, 0x0161:0x9A, 0x203A:0x9B,
+  0x0153:0x9C, 0x017E:0x9E, 0x0178:0x9F
+};
+
+function toWinAnsi(str){
+  let out = "";
+  for(const ch of String(str)){
+    const c = ch.codePointAt(0);
+    if(c <= 0xFF) out += ch;
+    else if(WINANSI_MAP[c] !== undefined) out += String.fromCharCode(WINANSI_MAP[c]);
+    else out += "?";
+  }
+  return out;
+}
+
+// True when every character can be drawn with the built-in fonts. Anything
+// else (Bangla, emoji, CJK) routes to the image-based PDF instead.
+function canRenderInPDF(str){
+  for(const ch of String(str)){
+    const c = ch.codePointAt(0);
+    if(c > 0xFF && WINANSI_MAP[c] === undefined) return false;
+  }
+  return true;
+}
+
+function pdfEscape(s){
+  return toWinAnsi(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+}
+
+const HELV_W = {};
+(function(){
+  const w = "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584".split(" ").map(Number);
+  for(let i=0;i<w.length;i++) HELV_W[32+i] = w[i];
+  // Widths for the WinAnsi punctuation the map above can produce
+  Object.assign(HELV_W, {
+    0x85:1000, 0x91:222, 0x92:222, 0x93:333, 0x94:333,
+    0x95:350, 0x96:556, 0x97:1000, 0x99:1000, 0xA0:278
+  });
+})();
+
+function pdfTextWidth(str, size, bold){
+  const mapped = toWinAnsi(str);
+  let total = 0;
+  for(let i=0;i<mapped.length;i++){
+    let cw = HELV_W[mapped.charCodeAt(i)];
+    if(cw === undefined) cw = 556;
+    if(bold) cw *= 1.06;
+    total += cw;
+  }
+  return (total/1000) * size;
+}
+
+function wrapForPDF(text, maxWidth, size, bold){
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = "";
+  words.forEach(word => {
+    const test = line ? line + " " + word : word;
+    if(pdfTextWidth(test, size, bold) > maxWidth && line){ lines.push(line); line = word; }
+    else { line = test; }
+  });
+  if(line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
+function assemblePDF(objects){
+  let out = "%PDF-1.4\n";
+  const offsets = [];
+  objects.forEach((obj,i) => {
+    offsets.push(out.length);
+    out += (i+1) + " 0 obj\n" + obj + "\nendobj\n";
+  });
+  const xrefPos = out.length;
+  out += "xref\n0 " + (objects.length+1) + "\n0000000000 65535 f \n";
+  offsets.forEach(off => { out += String(off).padStart(10,"0") + " 00000 n \n"; });
+  out += "trailer\n<< /Size " + (objects.length+1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+  return out;
+}
+
+function pdfCircle(cx, cy, r){
+  const k = 0.5523 * r;
+  return [
+    (cx-r).toFixed(2) + " " + cy.toFixed(2) + " m",
+    (cx-r).toFixed(2) + " " + (cy+k).toFixed(2) + " " + (cx-k).toFixed(2) + " " + (cy+r).toFixed(2) + " " + cx.toFixed(2) + " " + (cy+r).toFixed(2) + " c",
+    (cx+k).toFixed(2) + " " + (cy+r).toFixed(2) + " " + (cx+r).toFixed(2) + " " + (cy+k).toFixed(2) + " " + (cx+r).toFixed(2) + " " + cy.toFixed(2) + " c",
+    (cx+r).toFixed(2) + " " + (cy-k).toFixed(2) + " " + (cx+k).toFixed(2) + " " + (cy-r).toFixed(2) + " " + cx.toFixed(2) + " " + (cy-r).toFixed(2) + " c",
+    (cx-k).toFixed(2) + " " + (cy-r).toFixed(2) + " " + (cx-r).toFixed(2) + " " + (cy-k).toFixed(2) + " " + (cx-r).toFixed(2) + " " + cy.toFixed(2) + " c"
+  ].join("\n");
+}
+
+function buildTextPDF(){
+  const PW = 595.28, PH = 841.89, M = 56;
+  const RAIL_X = M + 8, TIME_X = M + 32, LABEL_X = M + 150;
+  const LABEL_W = PW - M - LABEL_X;
+  const LINE_H = 15, META_H = 13, ROW_GAP = 13, LABEL_SIZE = 11, BOTTOM = M + 70;
+
+  const sorted = sortedItems();
+  const dateStr = new Date().toLocaleDateString(undefined, { day:"numeric", month:"short", year:"numeric" });
+
+  const rows = sorted.map(it => {
+    const lines = wrapForPDF(it.label, LABEL_W, LABEL_SIZE, false);
+    const meta = [daysLabel(it.days), durationLabel(it.duration)].filter(Boolean).join("  |  ");
+    return { time: to12h(it.time), lines, meta, h: lines.length*LINE_H + (meta ? META_H : 0) + ROW_GAP };
+  });
+
+  const pages = [];
+  let content = "", y = 0, firstPage = true, railStart = 0;
+
+  function startPage(){
+    content = "";
+    if(firstPage){
+      y = PH - M - 18;
+      content += "BT /F2 9 Tf 0.541 0.427 0.184 rg " + M + " " + y + " Td (MY DAILY ROUTINE) Tj ET\n";
+      y -= 34;
+      content += "BT /F3 30 Tf 0.067 0.075 0.09 rg " + M + " " + y + " Td (Routina) Tj ET\n";
+      y -= 20;
+      const sub = sorted.length + (sorted.length === 1 ? " task" : " tasks") + "  |  " + dateStr;
+      content += "BT /F1 10 Tf 0.42 0.45 0.5 rg " + M + " " + y + " Td (" + pdfEscape(sub) + ") Tj ET\n";
+      y -= 34;
+      firstPage = false;
+    } else {
+      y = PH - M - 10;
+      content += "BT /F2 9 Tf 0.62 0.65 0.7 rg " + M + " " + y + " Td (ROUTINA \\(CONTINUED\\)) Tj ET\n";
+      y -= 28;
+    }
+    railStart = y + 12;
+  }
+
+  function endPage(){
+    let s = "0.75 0.78 0.82 RG 1.2 w " + RAIL_X + " " + railStart + " m " + RAIL_X + " " + (y+10) + " l S\n";
+    const fy = M + 34;
+    s += "0.85 0.87 0.89 RG 0.8 w " + M + " " + (fy+22) + " m " + (PW-M) + " " + (fy+22) + " l S\n";
+    s += "BT /F3 13 Tf 0.067 0.075 0.09 rg " + M + " " + fy + " Td (Routina) Tj ET\n";
+    s += "BT /F1 9 Tf 0.42 0.45 0.5 rg " + M + " " + (fy-14) + " Td (Daily Routine Planner by ABM IT) Tj ET\n";
+    const e1 = "iftiazabm@gmail.com", e2 = "+880 1312-567083";
+    s += "BT /F1 9 Tf 0.42 0.45 0.5 rg " + (PW-M-pdfTextWidth(e1,9)).toFixed(2) + " " + fy + " Td (" + pdfEscape(e1) + ") Tj ET\n";
+    s += "BT /F1 9 Tf 0.42 0.45 0.5 rg " + (PW-M-pdfTextWidth(e2,9)).toFixed(2) + " " + (fy-14) + " Td (" + pdfEscape(e2) + ") Tj ET\n";
+    pages.push(s + content);
+  }
+
+  startPage();
+  rows.forEach(row => {
+    if(y - row.h < BOTTOM){ endPage(); startPage(); }
+    content += "0.31 0.66 0.63 RG 1 1 1 rg 1.4 w\n" + pdfCircle(RAIL_X, y+3, 3.4) + "\nB\n";
+    content += "BT /F2 11 Tf 0.541 0.427 0.184 rg " + TIME_X + " " + y + " Td (" + pdfEscape(row.time) + ") Tj ET\n";
+    row.lines.forEach((ln,i) => {
+      content += "BT /F1 " + LABEL_SIZE + " Tf 0.067 0.075 0.09 rg " + LABEL_X + " " + (y - i*LINE_H) + " Td (" + pdfEscape(ln) + ") Tj ET\n";
+    });
+    if(row.meta){
+      content += "BT /F1 8.5 Tf 0.52 0.55 0.6 rg " + LABEL_X + " " + (y - row.lines.length*LINE_H + 2) + " Td (" + pdfEscape(row.meta) + ") Tj ET\n";
+    }
+    y -= row.h;
+  });
+  endPage();
+
+  const objects = [];
+  const pageStart = 3;
+  const fontStart = pageStart + pages.length*2;
+  objects.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objects.push("<< /Type /Pages /Kids [" + pages.map((_,i) => (pageStart+i*2) + " 0 R").join(" ") + "] /Count " + pages.length + " >>");
+  pages.forEach((c,i) => {
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 " + fontStart + " 0 R /F2 " + (fontStart+1) + " 0 R /F3 " + (fontStart+2) + " 0 R >> >> /Contents " + (pageStart+i*2+1) + " 0 R >>");
+    objects.push("<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
+  });
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>");
+  return assemblePDF(objects);
+}
+
+// Fallback for scripts the built-in fonts can't draw (Bangla, emoji):
+// rasterise the same design the PNG export uses and wrap it in a PDF page.
+async function buildImagePDF(){
+  const canvas = await buildRoutineImage();
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+  const jpeg = atob(dataUrl.split(",")[1]);
+
+  const PW = 595.28, PH = 841.89, M = 34;
+  const ratio = Math.min((PW - M*2)/canvas.width, (PH - M*2)/canvas.height);
+  const w = canvas.width*ratio, h = canvas.height*ratio;
+  const x = (PW - w)/2, yPos = PH - M - h;
+
+  const content = "q\n" + w.toFixed(2) + " 0 0 " + h.toFixed(2) + " " + x.toFixed(2) + " " + yPos.toFixed(2) + " cm\n/Im0 Do\nQ";
+
+  const objects = [];
+  objects.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objects.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>");
+  objects.push("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+  objects.push("<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n" + jpeg + "\nendstream");
+  return assemblePDF(objects);
+}
+
+function pdfStringToBlob(pdfStr){
+  const bytes = new Uint8Array(pdfStr.length);
+  for(let i=0;i<pdfStr.length;i++) bytes[i] = pdfStr.charCodeAt(i) & 0xFF;
+  return new Blob([bytes], { type: "application/pdf" });
+}
+
+document.getElementById("btnPDF").onclick = async () => {
+  if(items.length === 0){ showBanner("warn", "Add at least one routine item first."); return; }
+  const btn = document.getElementById("btnPDF");
+  const original = btn.textContent;
+  btn.textContent = "Building…"; btn.disabled = true;
+  try{
+    const needsImage = items.some(i => !canRenderInPDF(i.label));
+    const pdf = needsImage ? await buildImagePDF() : buildTextPDF();
+    downloadBlob(pdfStringToBlob(pdf), "my-routine.pdf");
+    showBanner("ok", "PDF saved as my-routine.pdf.");
+  }catch(e){
+    showBanner("warn", "Could not generate the PDF. Try the Print option instead.");
+  }finally{
+    btn.textContent = original; btn.disabled = false;
+  }
+};
+
+document.getElementById("btnPrint").onclick = () => {
+  if(items.length === 0){ showBanner("warn", "Add at least one routine item first."); return; }
+  window.print();
+};
+
+/* ============================================================
+   BACKUP  (export / import)
+   ============================================================ */
+document.getElementById("btnExport").onclick = () => {
+  if(items.length === 0){ showBanner("warn", "Nothing to back up yet."); return; }
+  const data = { app:"Routina", version:2, exportedAt:new Date().toISOString(), items };
+  downloadBlob(
+    new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }),
+    "routina-backup-" + new Date().toISOString().slice(0,10) + ".json"
+  );
+  showBanner("ok", "Backup file downloaded.");
+};
+
+document.getElementById("btnImportTrigger").onclick = () => document.getElementById("fileImport").click();
+
+document.getElementById("fileImport").onchange = (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      const incoming = Array.isArray(parsed) ? parsed : parsed.items;
+      if(!Array.isArray(incoming)) throw new Error("Invalid file");
+      const cleaned = incoming.map(normalise).filter(Boolean);
+      if(cleaned.length === 0) throw new Error("No usable items");
+      items = cleaned;
+      editingId = null; addingNew = false;
+      save(); render();
+      showBanner("ok", "Backup imported — " + cleaned.length + (cleaned.length === 1 ? " item" : " items") + " restored.");
+    }catch(err){
+      showBanner("warn", "Could not read that file. Make sure it's a Routina backup JSON.");
+    }
+  };
+  reader.onerror = () => showBanner("warn", "Could not read that file.");
+  reader.readAsText(file);
+  e.target.value = "";
+};
+
+document.getElementById("btnClear").onclick = () => {
+  if(items.length === 0) return;
+  if(confirm("This will delete your entire routine from this device. Continue?")){
+    items = []; editingId = null; addingNew = false;
+    save(); render();
+    showBanner("info", "Routine cleared.");
+  }
+};
+
+/* ============================================================
+   PWA
+   ============================================================ */
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById("btnInstall").style.display = "inline-flex";
+});
+document.getElementById("btnInstall").onclick = async () => {
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try{ await deferredInstallPrompt.userChoice; }catch(e){}
+  deferredInstallPrompt = null;
+  document.getElementById("btnInstall").style.display = "none";
+};
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+load();
+render();
+setupNativeMode();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "routina",
+  "version": "1.0.0",
+  "description": "Routina — Daily Routine Planner with native alarm reminders, by ABM IT",
+  "author": "ABM IT <iftiazabm@gmail.com>",
+  "license": "MIT",
+  "scripts": {
+    "sync": "cap sync android",
+    "open:android": "cap open android",
+    "build:android": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/share": "^6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
